@@ -1,0 +1,1 @@
+This example file checks to see if esp4, esp6 and rxrpc modules are loaded on a linux host. The skill can be used to run any cmd command or check that you request along with pass and fail conditions.

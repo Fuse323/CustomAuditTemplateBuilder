@@ -1,0 +1,162 @@
+<check_type:"Unix">
+
+<if>
+<condition type: "or">
+<custom_item>
+type: CMD_EXEC
+description: "check if esp4 module can be loaded."
+cmd:"modprobe -n --dry-run -v --first-time esp4"
+timeout: "180"
+expect: "esp4\.ko"
+</custom_item>
+<custom_item>
+type: CMD_EXEC
+description: "check if esp4 module is loaded."
+cmd:"modprobe -n --dry-run -v --first-time esp4"
+timeout: "180"
+expect: "Module already in kernel"
+</custom_item>
+</condition>
+<then>
+<report type:"FAILED">
+description : "esp4 module can be loaded."
+show_output : YES
+</report>
+</then>
+<else>
+<report type:"PASSED">
+description: "esp4 module cannot be loaded."
+</report>
+</else>
+</if>
+
+<if>
+<condition type: "or">
+<custom_item>
+type: CMD_EXEC
+description: "check if esp6 module can be loaded."
+cmd:"modprobe -n --dry-run -v --first-time esp6"
+timeout: "180"
+expect: "esp6\.ko"
+</custom_item>
+<custom_item>
+type: CMD_EXEC
+description: "check if esp6 module is loaded."
+cmd:"modprobe -n --dry-run -v --first-time esp6"
+timeout: "180"
+expect: "Module already in kernel"
+</custom_item>
+</condition>
+<then>
+<report type:"FAILED">
+description : "esp6 module can be loaded."
+show_output : YES
+</report>
+</then>
+<else>
+<report type:"PASSED">
+description: "esp6 module cannot be loaded."
+</report>
+</else>
+</if>
+
+<if>
+<condition type: "or">
+<custom_item>
+type: CMD_EXEC
+description: "check if rxrpc module can be loaded."
+cmd:"modprobe -n --dry-run -v --first-time esp4"
+timeout: "180"
+expect: "rxrpc\.ko"
+</custom_item>
+<custom_item>
+type: CMD_EXEC
+description: "check if rxrpc module is loaded."
+cmd:"modprobe -n --dry-run -v --first-time esp4"
+timeout: "180"
+expect: "Module already in kernel"
+</custom_item>
+</condition>
+<then>
+<report type:"FAILED">
+description : "rxrpc module can be loaded."
+show_output : YES
+</report>
+</then>
+<else>
+<report type:"PASSED">
+description: "rxrpc module cannot be loaded."
+</report>
+</else>
+</if>
+
+<if>
+<condition>
+<custom_item>
+type: CMD_EXEC
+description: "check if esp4 is currently loaded."
+cmd:"lsmod | grep esp4"
+timeout: "180"
+expect: "esp4"
+</custom_item>
+</condition>
+<then>
+<report type:"FAILED">
+description : "esp4 module is currently loaded."
+show_output : YES
+</report>
+</then>
+<else>
+<report type:"PASSED">
+description: "esp4 module is not currently loaded."
+</report>
+</else>
+</if>
+
+<if>
+<condition>
+<custom_item>
+type: CMD_EXEC
+description: "check if esp6 is currently loaded."
+cmd:"lsmod | grep esp6"
+timeout: "180"
+expect: "esp6"
+</custom_item>
+</condition>
+<then>
+<report type:"FAILED">
+description : "esp6 module is currently loaded."
+show_output : YES
+</report>
+</then>
+<else>
+<report type:"PASSED">
+description: "esp6 module is not currently loaded."
+</report>
+</else>
+</if>
+
+<if>
+<condition>
+<custom_item>
+type: CMD_EXEC
+description: "check if rxrpc is currently loaded."
+cmd:"lsmod | grep rxrpc"
+timeout: "180"
+expect: "rxrpc"
+</custom_item>
+</condition>
+<then>
+<report type:"FAILED">
+description : "rxrpc module is currently loaded."
+show_output : YES
+</report>
+</then>
+<else>
+<report type:"PASSED">
+description: "rxrpc module is not currently loaded."
+</report>
+</else>
+</if>
+
+</check_type>
