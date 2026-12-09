@@ -1,1 +1,26 @@
-Reference pending upload.
+# Linux audit authoring reference
+
+Consult these primary references for the current product and version:
+
+- [Unix configuration keywords](https://docs.tenable.com/nessus/compliance-checks-reference/Content/UnixConfigurationKeywords.htm): fields, descriptions, and options. Distinct checks should have distinct descriptions because Tenable uses descriptions to generate plugin IDs.
+- [Unix CMD_EXEC](https://docs.tenable.com/nessus/compliance-checks-reference/Content/UnixCMD_EXEC.htm): command output, timeout, `quiet`, `dont_echo_cmd`, `nosudo`; portability varies by Unix implementation.
+- [Unix FILE_CHECK](https://docs.tenable.com/nessus/compliance-checks-reference/Content/UnixFILE_CHECK.htm): existence, ownership and permissions; glob behavior has limits.
+- [Unix configuration custom items](https://docs.tenable.com/nessus/compliance-checks-reference/Content/UnixConfigurationCustomItems.htm): check selection. Find the individual Unix type page and verify required fields and missing-file behavior before use.
+- [Conditional auto else and rollup](https://docs.tenable.com/nessus/compliance-checks-reference/Content/AppendixConditionalAutoElseRollup.htm) and [audit containers in the reference guide](https://docs.tenable.com/nessus/compliance-checks-reference/Content/PDF/NessusComplianceChecksReference.pdf): condition logic and reporting. Confirm details for the relevant audit family and version.
+- [Upload a custom audit in Nessus](https://docs.tenable.com/nessus/Content/UploadCustomAuditFile.htm): product-specific availability, upload steps, and custom variable limitation. Other Tenable products have different workflows.
+
+## Structure and semantics
+
+Unix checks are enclosed in `<check_type:"Unix"> ... </check_type>` and functional checks in `<custom_item> ... </custom_item>`. `CMD_EXEC` supplies `type`, unique `description`, `cmd`, and `expect`; add supported options only as needed. Tenable audit syntax is XML-like but is not ordinary XML. Conditions use `<if>`, `<condition type:"AND">` or `OR`, `<then>`, and optionally `<else>`, with `<report type:"PASSED">` or `FAILED` for static outcomes. Verify syntax and supported fields in the relevant Unix documentation rather than applying other product families by analogy.
+
+An OR condition passes if any item passes; its `then` runs on a match and its `else` handles a condition that does not pass. Warning or errors can influence the branch. Never equate an absence of a match with proof of compliance: a missing command, insufficient access, timeout, unexpected output, or failure may prevent an observation. Prefer a positive compliance check that requires an explicit trustworthy marker. Where distinct unknown status is necessary, establish supported reporting behavior for the target scanner and test it; if that cannot be verified, disclose the limitation and avoid claiming the case is safely classified.
+
+Regex, quoting, multiple layers of escaping, shell behavior, exit status, stdout/stderr capture, and regex dialect can differ among checks and scanner versions. Confirm the actual check's documentation and exercise the complete path on Tenable. Avoid unsupported regex constructs. Distinguish Tenable's `regex` filtering from `expect` matching where used, and handle missing files and absent matching lines deliberately. Anchor patterns when exact matches matter.
+
+## Kernel module checks
+
+Define whether the requirement is: not currently loaded; absent from the running kernel; not installed; blocked through effective modprobe configuration; or not loadable by any supported means. These are different properties. `lsmod` describes currently loaded modules and a substring grep can match another name. Built-in kernel components are not necessarily shown as loadable modules, and kernel builds and module paths differ. `modprobe -n -v` is a simulation, not proof of all possible load paths. `--first-time` produces a nonzero result when an insertion is requested for an already present module; messages, stderr handling, compressed module filenames, aliases, `install` rules, and privileges all matter. Review [modprobe(8)](https://man7.org/linux/man-pages/man8/modprobe.8.html) and the target distribution. Test loaded, unloaded/loadable, blocked, absent, built-in where relevant, and failed execution. Never use real module insertion or removal for an audit.
+
+## Lessons from the supplied example
+
+The user's `test_4.audit` uses six conditional checks for `esp4`, `esp6`, and `rxrpc`: three simulated loadability checks and three loaded-state checks. Both `rxrpc` loadability items actually invoke `modprobe` for `esp4`, so their evidence and descriptions disagree. The anticipated text `Module already in kernel` may not match a message that includes the module name; it can be on stderr with nonzero exit. The `.ko` substring and dry-run output are not universal proof of loadability or prohibition. `lsmod | grep` uses substring matching, and a failed command can yield no expected match. In each block, the `else` reports PASSED without independently establishing a successful observation, creating a false-pass risk. Treat these as design lessons, not a mandate to use these modules or this design in unrelated requests.
